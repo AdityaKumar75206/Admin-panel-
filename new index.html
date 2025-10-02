@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>StudyAI - Admin Panel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #A78BFA;
+            --primary-dark: #8B5CF6;
+            --neon-purple: #C084FC;
+            --neon-pink: #F472B6;
+            --bg-dark: #0A0A0F;
+            --bg-card: #1A1A2E;
+            --bg-elevated: #16213E;
+            --text-primary: #FFFFFF;
+            --text-secondary: #94A3B8;
+            --border: #2D3748;
+            --success: #34D399;
+            --warning: #F59E0B;
+            --error: #F87171;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            width: 100%;
+            max-width: 100vw;
+        }
+
+        /* Auth */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--bg-dark), var(--primary-dark));
+        }
+
+        .auth-box {
+            background: var(--bg-card);
+            border: 2px solid var(--primary);
+            border-radius: 20px;
+            padding: 32px 24px;
+            width: 100%;
+            max-width: 360px;
+            box-shadow: 0 0 30px rgba(167, 139, 250, 0.3);
+        }
+
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .auth-logo-icon {
+            font-size: 3rem;
+            filter: drop-shadow(0 0 10px var(--neon-purple));
+        }
+
+        .auth-logo-text {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            margin-bottom: 16px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(167, 139, 250, 0.3);
+        }
+
+        .form-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.4);
+        }
+
+        .error-msg {
+            background: rgba(248, 113, 113, 0.1);
+            border: 1px solid var(--error);
+            color: var(--error);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* App */
+        .app-wrapper {
+            display: none;
+        }
+
+        .app-wrapper.active {
+            display: block;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border-bottom: 2px solid var(--primary);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.3);
+        }
+
+        .logo-text {
+            font-size: 1.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border-top: 2px solid var(--primary);
+            padding: 8px;
+            display: flex;
+            justify-content: space-around;
+            z-index: 100;
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.3);
+            overflow-x: auto;
+        }
+
+        .bottom-nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-item {
+            flex: 1;
+            min-width: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+        }
+
+        .nav-icon {
+            font-size: 1.2rem;
+        }
+
+        .nav-label {
+            font-size: 0.65rem;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-container {
+            margin-top: 60px;
+            margin-bottom: 80px;
+            padding: 16px;
+            width: 100%;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Dashboard */
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.3);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--neon-purple);
+            text-shadow: 0 0 10px rgba(192, 132, 252, 0.5);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .stat-change {
+            font-size: 0.75rem;
+            margin-top: 4px;
+        }
+
+        .stat-change.up {
+            color: var(--success);
+        }
+
+        .stat-change.down {
+            color: var(--error);
+        }
+
+        /* Section Card */
+        .section-card {
+            background: var(--bg-card);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 0 20px rgba(167, 139, 250, 0.3);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Search Box */
+        .search-box {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 10px 14px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .search-btn {
+            padding: 10px 20px;
+            background: var(--primary);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* User Item */
+        .user-item {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .user-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .user-email {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+
+        .user-status {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .user-status.active {
+            background: rgba(52, 211, 153, 0.2);
+            color: var(--success);
+        }
+
+        .user-status.blocked {
+            background: rgba(248, 113, 113, 0.2);
+            color: var(--error);
+        }
+
+        .user-meta {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin: 8px 0;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .user-uid {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            font-family: monospace;
+            margin: 6px 0;
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .action-btn.view {
+            background: var(--primary);
+            color: white;
+        }
+
+        .action-btn.block {
+            background: var(--error);
+            color: white;
+        }
+
+        .action-btn.unblock {
+            background: var(--success);
+            color: white;
+        }
+
+        .action-btn.delete {
+            background: var(--bg-elevated);
+            border: 1px solid var(--error);
+            color: var(--error);
+        }
+
+        /* Item (Course/Notes) */
+        .item-card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .item-emoji {
+            font-size: 2rem;
+        }
+
+        .item-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            margin: 8px 0;
+        }
+
+        .item-price {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--neon-purple);
+        }
+
+        .item-type-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: rgba(167, 139, 250, 0.2);
+            color: var(--primary);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 200;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 80px;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 2px solid var(--primary);
+            border-radius: 16px;
+            padding: 20px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 0 30px rgba(167, 139, 250, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .detail-label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .detail-value {
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        /* Analytics Chart */
+        .chart-container {
+            background: var(--bg-elevated);
+            border-radius: 10px;
+            padding: 16px;
+            margin: 12px 0;
+            min-height: 200px;
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            justify-content: space-around;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(to top, var(--primary), var(--neon-pink));
+            border-radius: 4px 4px 0 0;
+            min-height: 20px;
+            position: relative;
+            box-shadow: 0 0 10px rgba(167, 139, 250, 0.3);
+        }
+
+        .chart-value {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        .chart-label {
+            text-align: center;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+
+        /* Filter Tabs */
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+        }
+
+        .filter-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-tab {
+            padding: 8px 16px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .filter-tab.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .textarea-input {
+            width: 100%;
+            min-height: 80px;
+            padding: 12px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            resize: vertical;
+            margin-bottom: 12px;
+        }
+
+        .textarea-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .quick-action-btn {
+            padding: 16px;
+            background: var(--bg-card);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-action-btn:active {
+            transform: scale(0.95);
+        }
+
+        .quick-action-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .quick-action-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- Auth -->
+    <div id="authPages">
+        <div class="auth-container">
+            <div class="auth-box">
+                <div class="auth-logo">
+                    <div class="auth-logo-icon">⚙️</div>
+                    <div class="auth-logo-text">Admin Panel</div>
+                    <p style="text-align:center;color:var(--text-secondary);font-size:0.85rem;margin-top:8px;">StudyAI</p>
+                </div>
+                <div id="loginError" class="error-msg hidden"></div>
+                <form onsubmit="handleLogin(event)">
+                    <input type="email" class="form-input" id="loginEmail" placeholder="Admin Email" required>
+                    <input type="password" class="form-input" id="loginPassword" placeholder="Password" required>
+                    <button type="submit" class="form-btn" id="loginBtn">Admin Login</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- App -->
+    <div id="appWrapper" class="app-wrapper">
+        <!-- Header -->
+        <div class="header">
+            <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:1.3rem;">⚙️</span>
+                <span class="logo-text">Admin Panel</span>
+            </div>
+            <button class="icon-btn" onclick="handleLogout()">🚪</button>
+        </div>
+
+        <!-- Main Container -->
+        <div class="main-container">
+            <!-- Dashboard Tab -->
+            <div id="dashboardTab" class="tab-content active">
+                <h2 class="page-title">📊 Dashboard</h2>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <div class="quick-action-btn" onclick="switchTab('users')">
+                        <div class="quick-action-icon">👥</div>
+                        <div class="quick-action-label">Manage Users</div>
+                    </div>
+                    <div class="quick-action-btn" onclick="switchTab('content')">
+                        <div class="quick-action-icon">📚</div>
+                        <div class="quick-action-label">Content</div>
+                    </div>
+                    <div class="quick-action-btn" onclick="switchTab('sales')">
+                        <div class="quick-action-icon">💰</div>
+                        <div class="quick-action-label">Sales</div>
+                    </div>
+                    <div class="quick-action-btn" onclick="switchTab('analytics')">
+                        <div class="quick-action-icon">📈</div>
+                        <div class="quick-action-label">Analytics</div>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalUsers">0</div>
+                        <div class="stat-label">Total Users</div>
+                        <div class="stat-change up" id="usersChange">+0 today</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="activeToday">0</div>
+                        <div class="stat-label">Active Today</div>
+                        <div class="stat-change" id="activeChange">0%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalChats">0</div>
+                        <div class="stat-label">Total Chats</div>
+                        <div class="stat-change up" id="chatsChange">+0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalRevenue">₹0</div>
+                        <div class="stat-label">Total Revenue</div>
+                        <div class="stat-change up" id="revenueChange">₹0</div>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalCourses">0</div>
+                        <div class="stat-label">Total Courses</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalNotes">0</div>
+                        <div class="stat-label">Total Notes</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalSales">0</div>
+                        <div class="stat-label">Total Sales</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="todayRevenue">₹0</div>
+                        <div class="stat-label">Today Revenue</div>
+                    </div>
+                </div>
+
+                <!-- Weekly Activity Chart -->
+                <div class="section-card">
+                    <div class="section-title">📈 Last 7 Days Activity</div>
+                    <div class="chart-container" id="weeklyChart"></div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <div class="section-title">🔔 Recent Activity</div>
+                        <button class="icon-btn" onclick="loadDashboard()">🔄</button>
+                    </div>
+                    <div id="recentActivity"></div>
+                </div>
+            </div>
+
+            <!-- Users Tab -->
+            <div id="usersTab" class="tab-content">
+                <h2 class="page-title">👥 User Management</h2>
+
+                <!-- Search & Filters -->
+                <div class="search-box">
+                    <input type="text" class="search-input" id="userSearch" placeholder="Search by email or UID...">
+                    <button class="search-btn" onclick="searchUsers()">🔍</button>
+                </div>
+
+                <div class="filter-tabs">
+                    <div class="filter-tab active" onclick="filterUsers('all')">All Users</div>
+                    <div class="filter-tab" onclick="filterUsers('active')">Active</div>
+                    <div class="filter-tab" onclick="filterUsers('blocked')">Blocked</div>
+                    <div class="filter-tab" onclick="filterUsers('new')">New Today</div>
+                    <div class="filter-tab" onclick="filterUsers('premium')">Premium</div>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-header">
+                        <div class="section-title">Total: <span id="userCount">0</span></div>
+                        <button class="icon-btn" onclick="loadUsers()">🔄</button>
+                    </div>
+                    <div id="usersList"></div>
+                </div>
+            </div>
+
+            <!-- Content Tab (Courses + Notes) -->
+            <div id="contentTab" class="tab-content">
+                <h2 class="page-title">📚 Content Management</h2>
+
+                <div class="filter-tabs">
+                    <div class="filter-tab active" onclick="filterContent('all')">All Content</div>
+                    <div class="filter-tab" onclick="filterContent('courses')">Courses</div>
+                    <div class="filter-tab" onclick="filterContent('notes')">Notes</div>
+                </div>
+
+                <!-- Add Course -->
+                <div class="section-card">
+                    <div class="section-title">➕ Add Course</div>
+                    <input type="text" class="form-input" id="courseTitle" placeholder="Course Title">
+                    <textarea class="textarea-input" id="courseDesc" placeholder="Description"></textarea>
+                    <input type="text" class="form-input" id="coursePrice" placeholder="Price (e.g., ₹299)">
+                    <input type="text" class="form-input" id="courseEmoji" placeholder="Emoji (e.g., 📚)">
+                    <button class="form-btn" onclick="addCourse()">Add Course</button>
+                </div>
+
+                <!-- Add Notes -->
+                <div class="section-card">
+                    <div class="section-title">➕ Add Notes</div>
+                    <input type="text" class="form-input" id="notesTitle" placeholder="Notes Title">
+                    <input type="text" class="form-input" id="notesSubject" placeholder="Subject (e.g., Math, Physics)">
+                    <input type="text" class="form-input" id="notesClass" placeholder="Class (e.g., Class 10, 11th)">
+                    <textarea class="textarea-input" id="notesDesc" placeholder="Description"></textarea>
+                    <input type="text" class="form-input" id="notesPrice" placeholder="Price (e.g., ₹149)">
+                    <input type="text" class="form-input" id="notesEmoji" placeholder="Emoji (e.g., 📝)">
+                    <button class="form-btn" onclick="addNotes()">Add Notes</button>
+                </div>
+
+                <!-- Content List -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <div class="section-title">All Content</div>
+                        <button class="icon-btn" onclick="loadContent()">🔄</button>
+                    </div>
+                    <div id="contentList"></div>
+                </div>
+            </div>
+
+            <!-- Sales Tab -->
+            <div id="salesTab" class="tab-content">
+                <h2 class="page-title">💰 Sales Management</h2>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="salesTotalRevenue">₹0</div>
+                        <div class="stat-label">Total Revenue</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="salesTotalCount">0</div>
+                        <div class="stat-label">Total Sales</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="salesTodayRevenue">₹0</div>
+                        <div class="stat-label">Today's Revenue</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="salesTodayCount">0</div>
+                        <div class="stat-label">Today's Sales</div>
+                    </div>
+                </div>
+
+                <div class="filter-tabs">
+                    <div class="filter-tab active" onclick="filterSales('all')">All Sales</div>
+                    <div class="filter-tab" onclick="filterSales('today')">Today</div>
+                    <div class="filter-tab" onclick="filterSales('week')">This Week</div>
+                    <div class="filter-tab" onclick="filterSales('month')">This Month</div>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-header">
+                        <div class="section-title">All Purchases</div>
+                        <button class="icon-btn" onclick="loadSales()">🔄</button>
+                    </div>
+                    <div id="salesList"></div>
+                </div>
+
+                <!-- Top Selling Items -->
+                <div class="section-card">
+                    <div class="section-title">🏆 Top Selling Items</div>
+                    <div id="topSelling"></div>
+                </div>
+            </div>
+
+            <!-- Analytics Tab -->
+            <div id="analyticsTab" class="tab-content">
+                <h2 class="page-title">📊 Analytics</h2>
+
+                <!-- Time Filter -->
+                <div class="filter-tabs">
+                    <div class="filter-tab active" onclick="setAnalyticsFilter('today')">Today</div>
+                    <div class="filter-tab" onclick="setAnalyticsFilter('week')">This Week</div>
+                    <div class="filter-tab" onclick="setAnalyticsFilter('month')">This Month</div>
+                    <div class="filter-tab" onclick="setAnalyticsFilter('all')">All Time</div>
+                </div>
+
+                <!-- Subject-wise Stats -->
+                <div class="section-card">
+                    <div class="section-title">📚 Subject-wise Chats</div>
+                    <div id="subjectStats"></div>
+                </div>
+
+                <!-- Mode-wise Stats -->
+                <div class="section-card">
+                    <div class="section-title">🎯 Mode Usage</div>
+                    <div id="modeStats"></div>
+                </div>
+
+                <!-- Growth Analytics -->
+                <div class="section-card">
+                    <div class="section-title">📈 User Growth</div>
+                    <div id="growthStats"></div>
+                </div>
+
+                <!-- Top Users -->
+                <div class="section-card">
+                    <div class="section-title">🏆 Top Active Users</div>
+                    <div id="topUsers"></div>
+                </div>
+
+                <!-- Revenue by Content Type -->
+                <div class="section-card">
+                    <div class="section-title">💰 Revenue by Type</div>
+                    <div id="revenueByType"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="switchTab('dashboard')">
+                <div class="nav-icon">📊</div>
+                <div class="nav-label">Dashboard</div>
+            </div>
+            <div class="nav-item" onclick="switchTab('users')">
+                <div class="nav-icon">👥</div>
+                <div class="nav-label">Users</div>
+            </div>
+            <div class="nav-item" onclick="switchTab('content')">
+                <div class="nav-icon">📚</div>
+                <div class="nav-label">Content</div>
+            </div>
+            <div class="nav-item" onclick="switchTab('sales')">
+                <div class="nav-icon">💰</div>
+                <div class="nav-label">Sales</div>
+            </div>
+            <div class="nav-item" onclick="switchTab('analytics')">
+                <div class="nav-icon">📈</div>
+                <div class="nav-label">Analytics</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Detail Modal -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">👤 User Details</div>
+                <button class="modal-close" onclick="closeUserModal()">×</button>
+            </div>
+            <div id="userDetails"></div>
+        </div>
+    </div>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <script>
+        // Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyA2ZZUbPGtPdYI8rVvSbOxJ5smipNLgzCo",
+            authDomain: "notes-afe0d.firebaseapp.com",
+            databaseURL: "https://notes-afe0d-default-rtdb.firebaseio.com",
+            projectId: "notes-afe0d",
+            storageBucket: "notes-afe0d.firebasestorage.app",
+            messagingSenderId: "847461673185",
+            appId: "1:847461673185:web:2eef40d56994295c84afa0"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // Constants
+        const ADMIN_EMAIL = 'heatlaryt@gmail.com';
+
+        // State
+        let currentAdmin = null;
+        let allUsers = [];
+        let allContent = []; // Courses + Notes combined
+        let allChats = [];
+        let allPurchases = [];
+        let currentFilter = 'all';
+        let analyticsFilter = 'today';
+        let contentFilter = 'all';
+
+        // Auth Observer
+        auth.onAuthStateChanged(async (user) => {
+            if (user && user.email === ADMIN_EMAIL) {
+                currentAdmin = user;
+                showApp();
+                loadAllData();
+            } else {
+                if (user) await auth.signOut();
+                showAuth();
+            }
+        });
+
+        function showAuth() {
+            document.getElementById('authPages').classList.remove('hidden');
+            document.getElementById('appWrapper').classList.remove('active');
+        }
+
+        function showApp() {
+            document.getElementById('authPages').classList.add('hidden');
+            document.getElementById('appWrapper').classList.add('active');
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const btn = document.getElementById('loginBtn');
+
+            if (email !== ADMIN_EMAIL) {
+                document.getElementById('loginError').textContent = 'Access Denied! Admin only.';
+                document.getElementById('loginError').classList.remove('hidden');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Logging...';
+
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+            } catch (error) {
+                document.getElementById('loginError').textContent = error.message;
+                document.getElementById('loginError').classList.remove('hidden');
+                btn.disabled = false;
+                btn.textContent = 'Admin Login';
+            }
+        }
+
+        async function handleLogout() {
+            if (confirm('Logout?')) await auth.signOut();
+        }
+
+        // Navigation
+        function switchTab(tab) {
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.closest('.nav-item').classList.add('active');
+            document.getElementById(tab + 'Tab').classList.add('active');
+
+            if (tab === 'dashboard') loadDashboard();
+            else if (tab === 'users') loadUsers();
+            else if (tab === 'content') loadContent();
+            else if (tab === 'sales') loadSales();
+            else if (tab === 'analytics') loadAnalytics();
+        }
+
+        // Load All Data
+        async function loadAllData() {
+            await Promise.all([
+                loadUsers(),
+                loadContent(),
+                loadChats(),
+                loadPurchases(),
+                loadDashboard()
+            ]);
+        }
+
+        // Dashboard
+        async function loadDashboard() {
+            // Total Users
+            const usersSnap = await db.collection('users').get();
+            allUsers = [];
+            usersSnap.forEach(doc => allUsers.push({ id: doc.id, ...doc.data() }));
+            document.getElementById('totalUsers').textContent = allUsers.length;
+
+            // Active Today
+            const today = new Date().toISOString().split('T')[0];
+            const todaySnap = await db.collection('analytics').doc('daily').collection(today).get();
+            document.getElementById('activeToday').textContent = todaySnap.size;
+            const activePercent = allUsers.length ? ((todaySnap.size / allUsers.length) * 100).toFixed(0) : 0;
+            document.getElementById('activeChange').textContent = `${activePercent}%`;
+
+            // Total Chats
+            const chatsSnap = await db.collection('chatHistory').get();
+            document.getElementById('totalChats').textContent = chatsSnap.size;
+
+            // Load content counts
+            await loadContent();
+
+            // Total Revenue & Sales
+            const purchasesSnap = await db.collection('purchases').get();
+            let totalRevenue = 0;
+            let todayRevenue = 0;
+            let todayCount = 0;
+            
+            purchasesSnap.forEach(doc => {
+                const data = doc.data();
+                const price = data.price;
+                if (price) {
+                    const amount = parseInt(price.replace(/[^0-9]/g, ''));
+                    totalRevenue += amount;
+                    
+                    // Check if today's purchase
+                    if (data.timestamp) {
+                        const purchaseDate = data.timestamp.toDate().toISOString().split('T')[0];
+                        if (purchaseDate === today) {
+                            todayRevenue += amount;
+                            todayCount++;
+                        }
+                    }
+                }
+            });
+            
+            document.getElementById('totalRevenue').textContent = `₹${totalRevenue}`;
+            document.getElementById('totalSales').textContent = purchasesSnap.size;
+            document.getElementById('todayRevenue').textContent = `₹${todayRevenue}`;
+
+            // Weekly Chart
+            await loadWeeklyChart();
+
+            // Recent Activity
+            loadRecentActivity();
+        }
+
+        async function loadWeeklyChart() {
+            const chartContainer = document.getElementById('weeklyChart');
+            const last7Days = [];
+            const activityData = [];
+
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                last7Days.push(dateStr);
+
+                const daySnap = await db.collection('analytics').doc('daily').collection(dateStr).get();
+                activityData.push(daySnap.size);
+            }
+
+            const maxValue = Math.max(...activityData, 1);
+            
+            chartContainer.innerHTML = activityData.map((value, idx) => {
+                const height = (value / maxValue) * 180;
+                const label = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(last7Days[idx]).getDay()];
+                return `
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+                        <div class="chart-bar" style="height:${height}px;">
+                            <div class="chart-value">${value}</div>
+                        </div>
+                        <div class="chart-label">${label}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function loadRecentActivity() {
+            const container = document.getElementById('recentActivity');
+            
+            // Get recent chats
+            const chatsSnap = await db.collection('chatHistory')
+                .orderBy('timestamp', 'desc')
+                .limit(5)
+                .get();
+
+            if (chatsSnap.empty) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><p>No recent activity</p></div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            chatsSnap.forEach(doc => {
+                const data = doc.data();
+                const time = data.timestamp ? new Date(data.timestamp.toDate()).toLocaleString('en-IN') : 'Just now';
+                const div = document.createElement('div');
+                div.className = 'user-item';
+                div.innerHTML = `
+                    <div style="font-size:0.85rem;color:var(--text-primary);margin-bottom:4px;">
+                        <strong>${data.subject}</strong> - ${data.mode}
+                    </div>
+                    <div style="font-size:0.75rem;color:var(--text-secondary);">
+                        ${data.question.substring(0, 50)}...
+                    </div>
+                    <div style="font-size:0.7rem;color:var(--text-secondary);margin-top:4px;">
+                        ${time}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Users Management
+        async function loadUsers() {
+            const usersSnap = await db.collection('users').get();
+            allUsers = [];
+            usersSnap.forEach(doc => allUsers.push({ id: doc.id, ...doc.data() }));
+            
+            displayUsers(allUsers);
+        }
+
+        function displayUsers(users) {
+            const container = document.getElementById('usersList');
+            document.getElementById('userCount').textContent = users.length;
+
+            if (users.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">👤</div><p>No users found</p></div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            users.forEach(user => {
+                const isBlocked = user.blocked || false;
+                const isPremium = (user.totalSpent || 0) > 500;
+                const lastLogin = user.lastLogin ? new Date(user.lastLogin.toDate()).toLocaleDateString() : 'Never';
+                
+                const div = document.createElement('div');
+                div.className = 'user-item';
+                div.innerHTML = `
+                    <div class="user-header">
+                        <div class="user-email">${user.email}</div>
+                        <div class="user-status ${isBlocked ? 'blocked' : 'active'}">
+                            ${isBlocked ? '🚫 Blocked' : '✅ Active'}
+                        </div>
+                    </div>
+                    ${isPremium ? '<div style="font-size:0.7rem;color:var(--warning);margin-bottom:6px;">👑 Premium User</div>' : ''}
+                    <div class="user-uid">UID: ${user.uid}</div>
+                    <div class="user-meta">
+                        <div>👤 Name: ${user.name || 'N/A'}</div>
+                        <div>🔐 Logins: ${user.totalLogins || 0}</div>
+                        <div>💰 Spent: ₹${user.totalSpent || 0}</div>
+                        <div>📅 Last: ${lastLogin}</div>
+                    </div>
+                    <div class="user-actions">
+                        <button class="action-btn view" onclick="viewUserDetails('${user.id}')">👁️ View</button>
+                        ${isBlocked ? 
+                            `<button class="action-btn unblock" onclick="toggleBlockUser('${user.id}', false)">✅ Unblock</button>` :
+                            `<button class="action-btn block" onclick="toggleBlockUser('${user.id}', true)">🚫 Block</button>`
+                        }
+                        <button class="action-btn delete" onclick="deleteUser('${user.id}')">🗑️</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function searchUsers() {
+            const query = document.getElementById('userSearch').value.toLowerCase();
+            const filtered = allUsers.filter(user => 
+                user.email.toLowerCase().includes(query) || 
+                user.uid.toLowerCase().includes(query) ||
+                (user.name && user.name.toLowerCase().includes(query))
+            );
+            displayUsers(filtered);
+        }
+
+        function filterUsers(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('#usersTab .filter-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            let filtered = allUsers;
+            const today = new Date().toDateString();
+
+            if (filter === 'active') {
+                filtered = allUsers.filter(u => !u.blocked);
+            } else if (filter === 'blocked') {
+                filtered = allUsers.filter(u => u.blocked);
+            } else if (filter === 'new') {
+                filtered = allUsers.filter(u => {
+                    if (!u.createdAt) return false;
+                    return new Date(u.createdAt.toDate()).toDateString() === today;
+                });
+            } else if (filter === 'premium') {
+                filtered = allUsers.filter(u => (u.totalSpent || 0) > 500);
+            }
+
+            displayUsers(filtered);
+        }
+
+        async function viewUserDetails(userId) {
+            const user = allUsers.find(u => u.id === userId);
+            if (!user) return;
+
+            // Get user's chats
+            const chatsSnap = await db.collection('chatHistory').where('uid', '==', user.uid).get();
+            const chatCount = chatsSnap.size;
+
+            // Get user's purchases
+            const purchasesSnap = await db.collection('purchases').where('uid', '==', user.uid).get();
+            let purchaseCount = 0;
+            let totalSpent = 0;
+            purchasesSnap.forEach(doc => {
+                purchaseCount++;
+                const price = doc.data().price;
+                if (price) {
+                    totalSpent += parseInt(price.replace(/[^0-9]/g, ''));
+                }
+            });
+
+            const details = document.getElementById('userDetails');
+            details.innerHTML = `
+                <div class="detail-row">
+                    <div class="detail-label">Email</div>
+                    <div class="detail-value">${user.email}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Name</div>
+                    <div class="detail-value">${user.name || 'N/A'}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">UID</div>
+                    <div class="detail-value" style="font-family:monospace;font-size:0.7rem;">${user.uid}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Status</div>
+                    <div class="detail-value" style="color:${user.blocked ? 'var(--error)' : 'var(--success)'}">
+                        ${user.blocked ? '🚫 Blocked' : '✅ Active'}
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Total Logins</div>
+                    <div class="detail-value">${user.totalLogins || 0}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Total Chats</div>
+                    <div class="detail-value">${chatCount}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Purchases</div>
+                    <div class="detail-value">${purchaseCount}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Total Spent</div>
+                    <div class="detail-value">₹${totalSpent}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Joined</div>
+                    <div class="detail-value">${user.createdAt ? new Date(user.createdAt.toDate()).toLocaleDateString() : 'N/A'}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Last Login</div>
+                    <div class="detail-value">${user.lastLogin ? new Date(user.lastLogin.toDate()).toLocaleString() : 'Never'}</div>
+                </div>
+            `;
+
+            document.getElementById('userModal').classList.add('active');
+        }
+
+        function closeUserModal() {
+            document.getElementById('userModal').classList.remove('active');
+        }
+
+        async function toggleBlockUser(userId, block) {
+            if (!confirm(`${block ? 'Block' : 'Unblock'} this user?`)) return;
+
+            await db.collection('users').doc(userId).update({
+                blocked: block,
+                blockedAt: block ? firebase.firestore.FieldValue.serverTimestamp() : null
+            });
+
+            alert(`User ${block ? 'blocked' : 'unblocked'} successfully!`);
+            loadUsers();
+        }
+
+        async function deleteUser(userId) {
+            if (!confirm('⚠️ Delete this user permanently? This cannot be undone!')) return;
+            if (!confirm('Are you absolutely sure?')) return;
+
+            try {
+                await db.collection('users').doc(userId).delete();
+                alert('✅ User deleted successfully!');
+                loadUsers();
+            } catch (error) {
+                alert('❌ Error: ' + error.message);
+            }
+        }
+
+        // Content Management (Courses + Notes)
+        async function loadContent() {
+            allContent = [];
+
+            // Load Courses
+            const coursesSnap = await db.collection('courses').orderBy('createdAt', 'desc').get();
+            coursesSnap.forEach(doc => {
+                allContent.push({ id: doc.id, type: 'course', ...doc.data() });
+            });
+
+            // Load Notes
+            const notesSnap = await db.collection('notes').orderBy('createdAt', 'desc').get();
+            notesSnap.forEach(doc => {
+                allContent.push({ id: doc.id, type: 'notes', ...doc.data() });
+            });
+
+            // Update dashboard counts
+            const coursesCount = allContent.filter(c => c.type === 'course').length;
+            const notesCount = allContent.filter(c => c.type === 'notes').length;
+            document.getElementById('totalCourses').textContent = coursesCount;
+            document.getElementById('totalNotes').textContent = notesCount;
+
+            displayContent(allContent);
+        }
+
+        function displayContent(content) {
+            const container = document.getElementById('contentList');
+
+            if (content.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">📚</div><p>No content yet</p></div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            content.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'item-card';
+                
+                let extraInfo = '';
+                if (item.type === 'notes') {
+                    extraInfo = `
+                        <div style="font-size:0.8rem;color:var(--text-secondary);margin:6px 0;">
+                            📚 ${item.subject || 'N/A'} | 🎓 ${item.class || 'N/A'}
+                        </div>
+                    `;
+                }
+                
+                div.innerHTML = `
+                    <div class="item-header">
+                        <div class="item-emoji">${item.emoji || '📚'}</div>
+                        <div class="item-type-badge">${item.type === 'course' ? '📚 Course' : '📝 Notes'}</div>
+                    </div>
+                    <div class="item-title">${item.title}</div>
+                    ${extraInfo}
+                    <div style="font-size:0.85rem;color:var(--text-secondary);margin:8px 0;">
+                        ${item.description}
+                    </div>
+                    <div class="item-price">${item.price}</div>
+                    <div class="user-actions" style="margin-top:12px;">
+                        <button class="action-btn view" onclick="editContent('${item.id}', '${item.type}')">✏️ Edit</button>
+                        <button class="action-btn delete" onclick="deleteContent('${item.id}', '${item.type}')">🗑️ Delete</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function filterContent(filter) {
+            contentFilter = filter;
+            document.querySelectorAll('#contentTab .filter-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            let filtered = allContent;
+            if (filter === 'courses') {
+                filtered = allContent.filter(c => c.type === 'course');
+            } else if (filter === 'notes') {
+                filtered = allContent.filter(c => c.type === 'notes');
+            }
+
+            displayContent(filtered);
+        }
+
+        async function addCourse() {
+            const title = document.getElementById('courseTitle').value.trim();
+            const desc = document.getElementById('courseDesc').value.trim();
+            const price = document.getElementById('coursePrice').value.trim();
+            const emoji = document.getElementById('courseEmoji').value.trim() || '📚';
+
+            if (!title || !desc || !price) {
+                alert('Fill all fields!');
+                return;
+            }
+
+            await db.collection('courses').add({
+                title, description: desc, price, emoji,
+                type: 'course',
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            alert('✅ Course added!');
+            document.getElementById('courseTitle').value = '';
+            document.getElementById('courseDesc').value = '';
+            document.getElementById('coursePrice').value = '';
+            document.getElementById('courseEmoji').value = '';
+            
+            loadContent();
+            loadDashboard();
+        }
+
+        async function addNotes() {
+            const title = document.getElementById('notesTitle').value.trim();
+            const subject = document.getElementById('notesSubject').value.trim();
+            const classLevel = document.getElementById('notesClass').value.trim();
+            const desc = document.getElementById('notesDesc').value.trim();
+            const price = document.getElementById('notesPrice').value.trim();
+            const emoji = document.getElementById('notesEmoji').value.trim() || '📝';
+
+            if (!title || !subject || !classLevel || !desc || !price) {
+                alert('Fill all fields!');
+                return;
+            }
+
+            await db.collection('notes').add({
+                title, subject, class: classLevel, description: desc, price, emoji,
+                type: 'notes',
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            alert('✅ Notes added!');
+            document.getElementById('notesTitle').value = '';
+            document.getElementById('notesSubject').value = '';
+            document.getElementById('notesClass').value = '';
+            document.getElementById('notesDesc').value = '';
+            document.getElementById('notesPrice').value = '';
+            document.getElementById('notesEmoji').value = '';
+            
+            loadContent();
+            loadDashboard();
+        }
+
+        function editContent(id, type) {
+            const item = allContent.find(c => c.id === id);
+            if (!item) return;
+
+            if (type === 'course') {
+                document.getElementById('courseTitle').value = item.title;
+                document.getElementById('courseDesc').value = item.description;
+                document.getElementById('coursePrice').value = item.price;
+                document.getElementById('courseEmoji').value = item.emoji;
+            } else {
+                document.getElementById('notesTitle').value = item.title;
+                document.getElementById('notesSubject').value = item.subject || '';
+                document.getElementById('notesClass').value = item.class || '';
+                document.getElementById('notesDesc').value = item.description;
+                document.getElementById('notesPrice').value = item.price;
+                document.getElementById('notesEmoji').value = item.emoji;
+            }
+
+            window.scrollTo(0, 0);
+        }
+
+        async function deleteContent(id, type) {
+            if (!confirm('Delete this item?')) return;
+
+            const collection = type === 'course' ? 'courses' : 'notes';
+            await db.collection(collection).doc(id).delete();
+            alert('✅ Deleted!');
+            loadContent();
+            loadDashboard();
+        }
+
+        // Sales Management
+        async function loadSales() {
+            const snapshot = await db.collection('purchases').orderBy('timestamp', 'desc').get();
+            allPurchases = [];
+            snapshot.forEach(doc => allPurchases.push({ id: doc.id, ...doc.data() }));
+            
+            // Calculate stats
+            let totalRevenue = 0;
+            let todayRevenue = 0;
+            let todayCount = 0;
+            const today = new Date().toISOString().split('T')[0];
+
+            allPurchases.forEach(purchase => {
+                const price = purchase.price;
+                if (price) {
+                    const amount = parseInt(price.replace(/[^0-9]/g, ''));
+                    totalRevenue += amount;
+                    
+                    if (purchase.timestamp) {
+                        const purchaseDate = purchase.timestamp.toDate().toISOString().split('T')[0];
+                        if (purchaseDate === today) {
+                            todayRevenue += amount;
+                            todayCount++;
+                        }
+                    }
+                }
+            });
+
+            document.getElementById('salesTotalRevenue').textContent = `₹${totalRevenue}`;
+            document.getElementById('salesTotalCount').textContent = allPurchases.length;
+            document.getElementById('salesTodayRevenue').textContent = `₹${todayRevenue}`;
+            document.getElementById('salesTodayCount').textContent = todayCount;
+
+            displaySales(allPurchases);
+            displayTopSelling();
+        }
+
+        function displaySales(sales) {
+            const container = document.getElementById('salesList');
+
+            if (sales.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-icon">💰</div><p>No sales yet</p></div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            sales.forEach(sale => {
+                const time = sale.timestamp ? new Date(sale.timestamp.toDate()).toLocaleString('en-IN') : 'N/A';
+                
+                const div = document.createElement('div');
+                div.className = 'user-item';
+                div.innerHTML = `
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                        <div style="font-weight:600;font-size:0.95rem;">${sale.course}</div>
+                        <div style="font-size:1.1rem;font-weight:700;color:var(--success);">${sale.price}</div>
+                    </div>
+                    <div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:4px;">
+                        👤 ${sale.email}
+                    </div>
+                    <div style="font-size:0.7rem;color:var(--text-secondary);">
+                        🕐 ${time}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function filterSales(filter) {
+            document.querySelectorAll('#salesTab .filter-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            let filtered = allPurchases;
+            const now = new Date();
+            const today = now.toISOString().split('T')[0];
+            const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+            const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+            if (filter === 'today') {
+                filtered = allPurchases.filter(p => {
+                    if (!p.timestamp) return false;
+                    return p.timestamp.toDate().toISOString().split('T')[0] === today;
+                });
+            } else if (filter === 'week') {
+                filtered = allPurchases.filter(p => {
+                    if (!p.timestamp) return false;
+                    return p.timestamp.toDate() >= weekAgo;
+                });
+            } else if (filter === 'month') {
+                filtered = allPurchases.filter(p => {
+                    if (!p.timestamp) return false;
+                    return p.timestamp.toDate() >= monthAgo;
+                });
+            }
+
+            displaySales(filtered);
+        }
+
+        function displayTopSelling() {
+            const container = document.getElementById('topSelling');
+            const itemSales = {};
+
+            allPurchases.forEach(purchase => {
+                itemSales[purchase.course] = (itemSales[purchase.course] || 0) + 1;
+            });
+
+            const sorted = Object.entries(itemSales).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+            if (sorted.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:var(--text-secondary);padding:20px;">No data</p>';
+                return;
+            }
+
+            container.innerHTML = sorted.map(([item, count]) => `
+                <div class="detail-row">
+                    <div class="detail-label">${item.substring(0, 30)}${item.length > 30 ? '...' : ''}</div>
+                    <div class="detail-value">${count} sales</div>
+                </div>
+            `).join('');
+        }
+
+        // Analytics
+        async function loadChats() {
+            const snapshot = await db.collection('chatHistory').get();
+            allChats = [];
+            snapshot.forEach(doc => allChats.push({ id: doc.id, ...doc.data() }));
+        }
+
+        async function loadPurchases() {
+            const snapshot = await db.collection('purchases').get();
+            allPurchases = [];
+            snapshot.forEach(doc => allPurchases.push({ id: doc.id, ...doc.data() }));
+        }
+
+        function setAnalyticsFilter(filter) {
+            analyticsFilter = filter;
+            document.querySelectorAll('#analyticsTab .filter-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            loadAnalytics();
+        }
+
+        async function loadAnalytics() {
+            await loadChats();
+            await loadPurchases();
+
+            // Subject-wise stats
+            const subjectCounts = {};
+            allChats.forEach(chat => {
+                subjectCounts[chat.subject] = (subjectCounts[chat.subject] || 0) + 1;
+            });
+
+            const subjectContainer = document.getElementById('subjectStats');
+            subjectContainer.innerHTML = Object.entries(subjectCounts)
+                .sort((a, b) => b[1] - a[1])
+                .map(([subject, count]) => `
+                    <div class="detail-row">
+                        <div class="detail-label">${subject}</div>
+                        <div class="detail-value">${count} chats</div>
+                    </div>
+                `).join('') || '<p style="text-align:center;color:var(--text-secondary);padding:20px;">No data</p>';
+
+            // Mode-wise stats
+            const modeCounts = {};
+            allChats.forEach(chat => {
+                modeCounts[chat.mode] = (modeCounts[chat.mode] || 0) + 1;
+            });
+
+            const modeContainer = document.getElementById('modeStats');
+            modeContainer.innerHTML = Object.entries(modeCounts)
+                .sort((a, b) => b[1] - a[1])
+                .map(([mode, count]) => `
+                    <div class="detail-row">
+                        <div class="detail-label">${mode}</div>
+                        <div class="detail-value">${count} uses</div>
+                    </div>
+                `).join('') || '<p style="text-align:center;color:var(--text-secondary);padding:20px;">No data</p>';
+
+            // Growth Stats
+            const last30Days = [];
+            for (let i = 29; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                last30Days.push(dateStr);
+            }
+
+            const newUsersCount = allUsers.filter(u => {
+                if (!u.createdAt) return false;
+                const userDate = u.createdAt.toDate().toISOString().split('T')[0];
+                return last30Days.includes(userDate);
+            }).length;
+
+            const growthContainer = document.getElementById('growthStats');
+            growthContainer.innerHTML = `
+                <div class="detail-row">
+                    <div class="detail-label">New Users (30 days)</div>
+                    <div class="detail-value">${newUsersCount}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Total Chats (30 days)</div>
+                    <div class="detail-value">${allChats.length}</div>
+                </div>
+            `;
+
+            // Top Users
+            const userChats = {};
+            allChats.forEach(chat => {
+                userChats[chat.uid] = (userChats[chat.uid] || 0) + 1;
+            });
+
+            const topContainer = document.getElementById('topUsers');
+            const topUsersList = Object.entries(userChats)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10);
+
+            if (topUsersList.length === 0) {
+                topContainer.innerHTML = '<p style="text-align:center;color:var(--text-secondary);padding:20px;">No data</p>';
+            } else {
+                topContainer.innerHTML = topUsersList.map(([uid, count]) => {
+                    const user = allUsers.find(u => u.uid === uid);
+                    return `
+                        <div class="detail-row">
+                            <div class="detail-label">${user ? user.email : uid.substring(0, 8) + '...'}</div>
+                            <div class="detail-value">${count} chats</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Revenue by Type
+            const revenueByType = { course: 0, notes: 0 };
+            allPurchases.forEach(purchase => {
+                const price = purchase.price;
+                if (price) {
+                    const amount = parseInt(price.replace(/[^0-9]/g, ''));
+                    
+                    // Check if course or notes
+                    const item = allContent.find(c => c.title === purchase.course);
+                    if (item) {
+                        revenueByType[item.type] += amount;
+                    }
+                }
+            });
+
+            const revenueTypeContainer = document.getElementById('revenueByType');
+            revenueTypeContainer.innerHTML = `
+                <div class="detail-row">
+                    <div class="detail-label">📚 Courses Revenue</div>
+                    <div class="detail-value">₹${revenueByType.course}</div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">📝 Notes Revenue</div>
+                    <div class="detail-value">₹${revenueByType.notes}</div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
